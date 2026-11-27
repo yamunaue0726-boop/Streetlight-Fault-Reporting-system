@@ -1,97 +1,150 @@
-import { db } from "./firebase.js";
+import { db, auth } from "./firebase.js";
+
+import {
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
 import {
     ref,
     onValue,
     update
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
+const ADMIN_UID = "KgW3rSEJJnPmEYRZ7uCU5jevzIB2";
+
 const reportsContainer = document.getElementById("reportsContainer");
 
-onValue(ref(db, "reports"), function(snapshot) {
+// Check whether the logged-in user is the authorized admin
+onAuthStateChanged(auth, function(user) {
 
-    reportsContainer.innerHTML = "";
-
-    const reports = snapshot.val();
-
-    if (!reports) {
-        reportsContainer.textContent = "No complaints submitted yet.";
+    if (!user || user.uid !== ADMIN_UID) {
+        window.location.replace("admin-login.html");
         return;
     }
 
-    Object.entries(reports).forEach(function([key, report]) {
+    console.log("Admin authenticated successfully!");
 
-        const card = document.createElement("div");
+    // Read complaints only after admin authentication
+    onValue(ref(db, "reports"), function(snapshot) {
 
-        const heading = document.createElement("h3");
-        heading.textContent = "Complaint ID: " + report.complaintId;
+        reportsContainer.innerHTML = "";
 
-        const name = document.createElement("p");
-        name.textContent = "Name: " + report.name;
+        const reports = snapshot.val();
 
-        const location = document.createElement("p");
-        location.textContent = "Location: " + report.location;
+        let total = 0;
+        let pending = 0;
+        let progress = 0;
+        let completed = 0;
 
-        const description = document.createElement("p");
-        description.textContent = "Description: " + report.description;
+        if (reports) {
 
-        const statusText = document.createElement("p");
-        statusText.textContent = "Current Status: " + (report.status || "Pending");
+            Object.entries(reports).forEach(function([key, report]) {
 
-        card.append(heading, name, location, description);
+                total++;
 
-        if (report.photo) {
-            const img = document.createElement("img");
-            img.src = report.photo;
-            img.width = 200;
-            img.alt = "Streetlight fault photo";
-            card.appendChild(img);
-        }
+                const status = report.status || "Pending";
 
-        const select = document.createElement("select");
+                if (status === "Pending" ||
+                    status === "Complaint Submitted") {
+                    pending++;
+                }
+                else if (status === "In Progress") {
+                    progress++;
+                }
+                else if (status === "Resolved") {
+                    completed++;
+                }
 
-        const statuses = [
-            "Complaint Submitted",
-            "Pending",
-            "In Progress",
-            "Resolved"
-        ];
+                const card = document.createElement("div");
 
-        statuses.forEach(function(status) {
-            const option = document.createElement("option");
-            option.value = status;
-            option.textContent = status;
-            select.appendChild(option);
-        });
+                const heading = document.createElement("h3");
+                heading.textContent = "Complaint ID: " + report.complaintId;
 
-        select.value = statuses.includes(report.status)
-            ? report.status
-            : "Pending";
+                const name = document.createElement("p");
+                name.textContent = "Name: " + report.name;
 
-        const button = document.createElement("button");
-        button.textContent = "Update Status";
+                const location = document.createElement("p");
+                location.textContent = "Location: " + report.location;
 
-        button.addEventListener("click", async function() {
+                const description = document.createElement("p");
+                description.textContent = "Description: " + report.description;
 
-            button.disabled = true;
+                const statusText = document.createElement("p");
+                statusText.textContent = "Current Status: " + status;
 
-            try {
-                await update(ref(db, "reports/" + key), {
-                    status: select.value
+                card.append(heading, name, location, description);
+
+                if (report.photo) {
+                    const img = document.createElement("img");
+                    img.src = report.photo;
+                    img.width = 200;
+                    img.alt = "Streetlight fault photo";
+                    card.appendChild(img);
+                }
+
+                const select = document.createElement("select");
+
+                const statuses = [
+                    "Complaint Submitted",
+                    "Pending",
+                    "In Progress",
+                    "Resolved"
+                ];
+
+                statuses.forEach(function(statusOption) {
+                    const option = document.createElement("option");
+                    option.value = statusOption;
+                    option.textContent = statusOption;
+                    select.appendChild(option);
                 });
 
-                alert("Complaint status updated successfully!");
+                select.value = statuses.includes(status)
+                    ? status
+                    : "Pending";
 
-            } catch (error) {
-                console.error(error);
-                alert("Unable to update status. Please try again.");
-            } finally {
-                button.disabled = false;
-            }
-        });
+                const button = document.createElement("button");
+                button.textContent = "Update Status";
 
-        card.append(statusText, select, button);
-        card.appendChild(document.createElement("hr"));
+                button.addEventListener("click", async function() {
 
-        reportsContainer.appendChild(card);
+                    button.disabled = true;
+
+                    try {
+                        await update(ref(db, "reports/" + key), {
+                            status: select.value
+                        });
+
+                        alert("Complaint status updated successfully!");
+
+                    } catch (error) {
+                        console.error(error);
+                        alert("Unable to update status.");
+                    } finally {
+                        button.disabled = false;
+                    }
+                });
+
+                card.append(statusText, select, button);
+                card.appendChild(document.createElement("hr"));
+
+                reportsContainer.appendChild(card);
+
+            });
+
+        } else {
+            reportsContainer.textContent = "No complaints submitted yet.";
+        }
+
+        document.getElementById("totalCount").textContent = total;
+        document.getElementById("pendingCount").textContent = pending;
+        document.getElementById("progressCount").textContent = progress;
+        document.getElementById("completedCount").textContent = completed;
+
+    }, function(error) {
+
+        console.error("Firebase error:", error);
+        reportsContainer.textContent = "Unable to load complaints. Check Firebase permissions.";
+
     });
+
 });

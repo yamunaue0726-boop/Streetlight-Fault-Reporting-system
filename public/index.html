@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streetlight Fault Reporting System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h2>💡 StreetLight</h2>
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#report">Report Fault</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+
+    <section class="hero" id="home">
+        <h1>Bright Streets, Safer Cities</h1>
+        <p>Help make our streets safer. Report faulty streetlights using photographs and GPS location.</p>
+        <a href="#report" class="btn">Report a Fault</a>
+    </section>
+
+    <section class="about" id="about">
+        <h2>About Our Project</h2>
+        <p>Streetlight Fault Reporting System allows citizens to report damaged or non-working streetlights. Users can upload photographs and share GPS locations to help authorities resolve issues.</p>
+    </section>
+
+    <section class="report" id="report">
+        <h2>Report a Streetlight Fault</h2>
+        <form id="faultForm">
+            <label>Your Name</label>
+            <input type="text" id="name" placeholder="Enter your name" required>
+
+            <label>Street / Area</label>
+            <input type="text" id="location" placeholder="Enter street or area" required>
+            <button type="button" id="getLocation">Use My Current Location</button>
+
+            <label>Describe the Problem</label>
+            <textarea id="description" placeholder="Describe the fault" required></textarea>
+
+            <label>Upload Photograph</label>
+            <input type="file" id="photo" accept="image/*">
+            <img id="preview" src="" alt="Photo preview" width="200" style="display:none;">
+
+            <button type="submit">Submit Report</button>
+        </form>
+        <h2>Submitted Reports</h2>
+<div id="reportsList"></div>
+        <p id="message"></p>
+    </section>
+
+    <footer id="contact">
+        <p>Streetlight Fault Reporting System</p>
+        <p>Building Brighter and Safer Streets</p>
+    </footer>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>

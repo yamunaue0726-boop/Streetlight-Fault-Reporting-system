@@ -1,0 +1,44 @@
+s<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Login - Streetlight System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Streetlight Admin Login</h1>
+    </header>
+
+    <section class="report">
+        <h2>Admin Login</h2>
+
+        <form id="adminLoginForm">
+
+            <label>Email Address</label>
+            <input
+                type="email"
+                id="adminEmail"
+                placeholder="Enter admin email"
+                required
+            >
+
+            <label>Password</label>
+            <input
+                type="password"
+                id="adminPassword"
+                placeholder="Enter admin password"
+                required
+            >
+
+            <button type="submit">Login</button>
+
+            <p id="loginMessage"></p>
+
+        </form>
+    </section>
+
+    <script type="module" src="./admin-login.js"></script>
+
+</body>
+</html>

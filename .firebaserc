@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "streetlight-fault-d6767"
+  },
+  "targets": {
+    "streetlight-fault-d6767": {
+      "hosting": {
+        "main": [
+          "streetlight-fault-d6767"
+        ]
+      }
+    }
+  }
+}
